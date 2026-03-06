@@ -1,0 +1,1075 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banking Management System</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'DM Sans', sans-serif; }
+    .sidebar-item:hover { background: rgba(255,255,255,0.1); }
+    .sidebar-item.active { background: rgba(255,255,255,0.15); border-left: 3px solid #10b981; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0,0,0,0.12); }
+    .table-row:hover { background: #f8fafc; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-slide { animation: slideIn 0.3s ease-out; }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-slate-100">
+  <div id="app" class="h-full flex overflow-hidden"><!-- Sidebar -->
+   <aside class="w-64 bg-gradient-to-b from-slate-900 to-slate-800 text-white flex flex-col flex-shrink-0">
+    <div class="p-6 border-b border-slate-700">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center"><i data-lucide="landmark" class="w-6 h-6"></i>
+      </div>
+      <div>
+       <h1 id="bank-name" class="font-bold text-lg">SecureBank</h1>
+       <p class="text-xs text-slate-400">Management Portal</p>
+      </div>
+     </div>
+    </div>
+    <nav class="flex-1 p-4 space-y-1"><button onclick="switchView('dashboard')" class="sidebar-item active w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all" data-view="dashboard"> <i data-lucide="layout-dashboard" class="w-5 h-5"></i> <span>Dashboard</span> </button> <button onclick="switchView('accounts')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all" data-view="accounts"> <i data-lucide="users" class="w-5 h-5"></i> <span>Accounts</span> </button> <button onclick="switchView('transactions')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all" data-view="transactions"> <i data-lucide="arrow-left-right" class="w-5 h-5"></i> <span>Transactions</span> </button> <button onclick="switchView('transfer')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all" data-view="transfer"> <i data-lucide="send" class="w-5 h-5"></i> <span>Transfer</span> </button> <button onclick="switchView('reports')" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all" data-view="reports"> <i data-lucide="bar-chart-3" class="w-5 h-5"></i> <span>Reports</span> </button>
+    </nav>
+    <div class="p-4 border-t border-slate-700">
+     <div class="bg-slate-800 rounded-xl p-4">
+      <p class="text-xs text-slate-400 mb-2">System Status</p>
+      <div class="flex items-center gap-2"><span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span> <span class="text-sm text-emerald-400">All Systems Online</span>
+      </div>
+     </div>
+    </div>
+   </aside><!-- Main Content -->
+   <main class="flex-1 flex flex-col overflow-hidden"><!-- Header -->
+    <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between flex-shrink-0">
+     <div>
+      <h2 id="page-title" class="text-2xl font-bold text-slate-800">Dashboard</h2>
+      <p id="welcome-message" class="text-slate-500">Welcome back, Administrator</p>
+     </div>
+     <div class="flex items-center gap-4">
+      <div class="relative"><input type="text" placeholder="Search..." class="pl-10 pr-4 py-2 bg-slate-100 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 w-64"> <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+      </div><button class="relative p-2 hover:bg-slate-100 rounded-xl transition-colors"> <i data-lucide="bell" class="w-5 h-5 text-slate-600"></i> <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span> </button>
+      <div class="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center"><i data-lucide="user" class="w-5 h-5 text-emerald-600"></i>
+      </div>
+     </div>
+    </header><!-- Content Area -->
+    <div class="flex-1 overflow-auto p-8 scrollbar-thin"><!-- Dashboard View -->
+     <div id="view-dashboard" class="view-content animate-slide"><!-- Stats Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+       <div class="bg-white rounded-2xl p-6 card-hover transition-all shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+         <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center"><i data-lucide="users" class="w-6 h-6 text-blue-600"></i>
+         </div><span class="text-xs bg-blue-100 text-blue-600 px-2 py-1 rounded-full">+12%</span>
+        </div>
+        <p class="text-slate-500 text-sm">Total Accounts</p>
+        <p id="stat-accounts" class="text-3xl font-bold text-slate-800">0</p>
+       </div>
+       <div class="bg-white rounded-2xl p-6 card-hover transition-all shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+         <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center"><i data-lucide="wallet" class="w-6 h-6 text-emerald-600"></i>
+         </div><span class="text-xs bg-emerald-100 text-emerald-600 px-2 py-1 rounded-full">+8%</span>
+        </div>
+        <p class="text-slate-500 text-sm">Total Balance</p>
+        <p id="stat-balance" class="text-3xl font-bold text-slate-800">$0</p>
+       </div>
+       <div class="bg-white rounded-2xl p-6 card-hover transition-all shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+         <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center"><i data-lucide="arrow-left-right" class="w-6 h-6 text-purple-600"></i>
+         </div><span class="text-xs bg-purple-100 text-purple-600 px-2 py-1 rounded-full">+24%</span>
+        </div>
+        <p class="text-slate-500 text-sm">Transactions</p>
+        <p id="stat-transactions" class="text-3xl font-bold text-slate-800">0</p>
+       </div>
+       <div class="bg-white rounded-2xl p-6 card-hover transition-all shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+         <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center"><i data-lucide="check-circle" class="w-6 h-6 text-amber-600"></i>
+         </div><span class="text-xs bg-amber-100 text-amber-600 px-2 py-1 rounded-full">Active</span>
+        </div>
+        <p class="text-slate-500 text-sm">Active Accounts</p>
+        <p id="stat-active" class="text-3xl font-bold text-slate-800">0</p>
+       </div>
+      </div><!-- Recent Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+       <div class="bg-white rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+         <h3 class="text-lg font-semibold text-slate-800">Recent Transactions</h3><button onclick="switchView('transactions')" class="text-emerald-600 text-sm hover:underline">View All</button>
+        </div>
+        <div id="recent-transactions" class="space-y-4">
+         <p class="text-slate-400 text-center py-8">No transactions yet</p>
+        </div>
+       </div>
+       <div class="bg-white rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-6">
+         <h3 class="text-lg font-semibold text-slate-800">New Accounts</h3><button onclick="switchView('accounts')" class="text-emerald-600 text-sm hover:underline">View All</button>
+        </div>
+        <div id="recent-accounts" class="space-y-4">
+         <p class="text-slate-400 text-center py-8">No accounts yet</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Accounts View -->
+     <div id="view-accounts" class="view-content hidden">
+      <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+       <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-slate-800">Account Management</h3><button onclick="openModal('account')" class="bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl flex items-center gap-2 transition-colors"> <i data-lucide="plus" class="w-4 h-4"></i> New Account </button>
+       </div>
+       <div class="overflow-x-auto">
+        <table class="w-full">
+         <thead class="bg-slate-50">
+          <tr>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Account No.</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Holder Name</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Type</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Balance</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Status</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Actions</th>
+          </tr>
+         </thead>
+         <tbody id="accounts-table">
+          <tr>
+           <td colspan="6" class="px-6 py-12 text-center text-slate-400">No accounts found. Create your first account!</td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </div><!-- Transactions View -->
+     <div id="view-transactions" class="view-content hidden">
+      <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+       <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-semibold text-slate-800">Transaction History</h3>
+        <div class="flex gap-2"><select id="filter-type" onchange="filterTransactions()" class="px-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"> <option value="all">All Types</option> <option value="deposit">Deposits</option> <option value="withdrawal">Withdrawals</option> <option value="transfer">Transfers</option> </select>
+        </div>
+       </div>
+       <div class="overflow-x-auto">
+        <table class="w-full">
+         <thead class="bg-slate-50">
+          <tr>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Date</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Type</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Account</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Description</th>
+           <th class="text-left px-6 py-4 text-xs font-semibold text-slate-500 uppercase">Amount</th>
+          </tr>
+         </thead>
+         <tbody id="transactions-table">
+          <tr>
+           <td colspan="5" class="px-6 py-12 text-center text-slate-400">No transactions found</td>
+          </tr>
+         </tbody>
+        </table>
+       </div>
+      </div>
+     </div><!-- Transfer View -->
+     <div id="view-transfer" class="view-content hidden">
+      <div class="max-w-2xl mx-auto">
+       <div class="bg-white rounded-2xl shadow-sm p-8">
+        <div class="text-center mb-8">
+         <div class="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4"><i data-lucide="send" class="w-8 h-8 text-emerald-600"></i>
+         </div>
+         <h3 class="text-2xl font-bold text-slate-800">Fund Transfer</h3>
+         <p class="text-slate-500">Transfer money between accounts</p>
+        </div>
+        <form id="transfer-form" onsubmit="handleTransfer(event)" class="space-y-6">
+         <div><label class="block text-sm font-medium text-slate-700 mb-2">From Account</label> <select id="transfer-from" required class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"> <option value="">Select source account</option> </select>
+         </div>
+         <div class="flex justify-center">
+          <div class="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center"><i data-lucide="arrow-down" class="w-5 h-5 text-slate-400"></i>
+          </div>
+         </div>
+         <div><label class="block text-sm font-medium text-slate-700 mb-2">To Account</label> <select id="transfer-to" required class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"> <option value="">Select destination account</option> </select>
+         </div>
+         <div><label class="block text-sm font-medium text-slate-700 mb-2">Amount</label>
+          <div class="relative"><span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">$</span> <input type="number" id="transfer-amount" min="0.01" step="0.01" required class="w-full pl-8 pr-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="0.00">
+          </div>
+         </div>
+         <div><label class="block text-sm font-medium text-slate-700 mb-2">Description (Optional)</label> <input type="text" id="transfer-desc" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Enter transfer description">
+         </div><button type="submit" id="transfer-btn" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-3 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"> <i data-lucide="send" class="w-5 h-5"></i> Transfer Funds </button>
+        </form>
+       </div>
+      </div>
+     </div><!-- Reports View -->
+     <div id="view-reports" class="view-content hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+       <div class="bg-white rounded-2xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-slate-800 mb-6">Account Types Distribution</h3>
+        <div id="account-type-chart" class="space-y-4">
+         <p class="text-slate-400 text-center py-8">No data available</p>
+        </div>
+       </div>
+       <div class="bg-white rounded-2xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-slate-800 mb-6">Transaction Summary</h3>
+        <div id="transaction-summary" class="space-y-4">
+         <p class="text-slate-400 text-center py-8">No data available</p>
+        </div>
+       </div>
+       <div class="bg-white rounded-2xl shadow-sm p-6 lg:col-span-2">
+        <h3 class="text-lg font-semibold text-slate-800 mb-6">Financial Overview</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+         <div class="bg-emerald-50 rounded-xl p-6 text-center"><i data-lucide="trending-up" class="w-8 h-8 text-emerald-600 mx-auto mb-2"></i>
+          <p class="text-sm text-slate-600">Total Deposits</p>
+          <p id="total-deposits" class="text-2xl font-bold text-emerald-600">$0</p>
+         </div>
+         <div class="bg-red-50 rounded-xl p-6 text-center"><i data-lucide="trending-down" class="w-8 h-8 text-red-600 mx-auto mb-2"></i>
+          <p class="text-sm text-slate-600">Total Withdrawals</p>
+          <p id="total-withdrawals" class="text-2xl font-bold text-red-600">$0</p>
+         </div>
+         <div class="bg-blue-50 rounded-xl p-6 text-center"><i data-lucide="repeat" class="w-8 h-8 text-blue-600 mx-auto mb-2"></i>
+          <p class="text-sm text-slate-600">Total Transfers</p>
+          <p id="total-transfers" class="text-2xl font-bold text-blue-600">$0</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div><!-- Modal -->
+  <div id="modal" class="fixed inset-0 modal-backdrop hidden items-center justify-center z-50">
+   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 animate-slide">
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+     <h3 id="modal-title" class="text-lg font-semibold text-slate-800">New Account</h3><button onclick="closeModal()" class="p-2 hover:bg-slate-100 rounded-xl transition-colors"> <i data-lucide="x" class="w-5 h-5 text-slate-400"></i> </button>
+    </div>
+    <div id="modal-content" class="p-6"><!-- Dynamic content -->
+    </div>
+   </div>
+  </div><!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-slate-800 text-white px-6 py-3 rounded-xl shadow-lg hidden items-center gap-3 z-50"><i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i> <span id="toast-message">Success!</span>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      bank_name: 'SecureBank',
+      welcome_message: 'Welcome back, Administrator',
+      primary_color: '#10b981',
+      secondary_color: '#1e293b',
+      background_color: '#f1f5f9',
+      text_color: '#1e293b',
+      accent_color: '#3b82f6'
+    };
+
+    let config = { ...defaultConfig };
+    let allData = [];
+    let accounts = [];
+    let transactions = [];
+    let currentView = 'dashboard';
+    let editingAccountId = null;
+
+    // Initialize Element SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange: async (newConfig) => {
+          config = { ...defaultConfig, ...newConfig };
+          applyConfig();
+        },
+        mapToCapabilities: (cfg) => ({
+          recolorables: [
+            {
+              get: () => cfg.primary_color || defaultConfig.primary_color,
+              set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+            },
+            {
+              get: () => cfg.secondary_color || defaultConfig.secondary_color,
+              set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+            },
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => cfg.accent_color || defaultConfig.accent_color,
+              set: (v) => { cfg.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (cfg) => new Map([
+          ['bank_name', cfg.bank_name || defaultConfig.bank_name],
+          ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message]
+        ])
+      });
+    }
+
+    // Apply configuration
+    function applyConfig() {
+      document.getElementById('bank-name').textContent = config.bank_name || defaultConfig.bank_name;
+      document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+      document.body.style.backgroundColor = config.background_color || defaultConfig.background_color;
+    }
+
+    // Data Handler
+    const dataHandler = {
+      onDataChanged(data) {
+        allData = data;
+        accounts = data.filter(d => d.type === 'account');
+        transactions = data.filter(d => d.type === 'transaction');
+        updateUI();
+      }
+    };
+
+    // Initialize Data SDK
+    async function initDataSDK() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+
+    initDataSDK();
+
+    // Update UI
+    function updateUI() {
+      updateStats();
+      updateAccountsTable();
+      updateTransactionsTable();
+      updateRecentActivity();
+      updateTransferDropdowns();
+      updateReports();
+      lucide.createIcons();
+    }
+
+    // Update statistics
+    function updateStats() {
+      const totalBalance = accounts.reduce((sum, a) => sum + (a.balance || 0), 0);
+      const activeAccounts = accounts.filter(a => a.status === 'active').length;
+      
+      document.getElementById('stat-accounts').textContent = accounts.length;
+      document.getElementById('stat-balance').textContent = formatCurrency(totalBalance);
+      document.getElementById('stat-transactions').textContent = transactions.length;
+      document.getElementById('stat-active').textContent = activeAccounts;
+    }
+
+    // Update accounts table
+    function updateAccountsTable() {
+      const tbody = document.getElementById('accounts-table');
+      if (accounts.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-12 text-center text-slate-400">No accounts found. Create your first account!</td></tr>';
+        return;
+      }
+      
+      tbody.innerHTML = accounts.map(account => `
+        <tr class="table-row border-b border-slate-100">
+          <td class="px-6 py-4 font-mono text-sm">${account.account_number}</td>
+          <td class="px-6 py-4 font-medium">${account.holder_name}</td>
+          <td class="px-6 py-4">
+            <span class="px-3 py-1 rounded-full text-xs font-medium ${getTypeClass(account.account_type)}">${account.account_type}</span>
+          </td>
+          <td class="px-6 py-4 font-semibold">${formatCurrency(account.balance)}</td>
+          <td class="px-6 py-4">
+            <span class="px-3 py-1 rounded-full text-xs font-medium ${account.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${account.status}</span>
+          </td>
+          <td class="px-6 py-4">
+            <div class="flex gap-2">
+              <button onclick="openDepositModal('${account.__backendId}')" class="p-2 hover:bg-emerald-100 rounded-lg transition-colors" title="Deposit">
+                <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-600"></i>
+              </button>
+              <button onclick="openWithdrawModal('${account.__backendId}')" class="p-2 hover:bg-amber-100 rounded-lg transition-colors" title="Withdraw">
+                <i data-lucide="minus-circle" class="w-4 h-4 text-amber-600"></i>
+              </button>
+              <button onclick="editAccount('${account.__backendId}')" class="p-2 hover:bg-blue-100 rounded-lg transition-colors" title="Edit">
+                <i data-lucide="edit" class="w-4 h-4 text-blue-600"></i>
+              </button>
+              <button onclick="confirmDeleteAccount('${account.__backendId}')" class="p-2 hover:bg-red-100 rounded-lg transition-colors delete-btn" title="Delete" data-id="${account.__backendId}">
+                <i data-lucide="trash-2" class="w-4 h-4 text-red-600"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Update transactions table
+    function updateTransactionsTable() {
+      const tbody = document.getElementById('transactions-table');
+      const filterType = document.getElementById('filter-type')?.value || 'all';
+      
+      let filtered = transactions;
+      if (filterType !== 'all') {
+        filtered = transactions.filter(t => t.transaction_type === filterType);
+      }
+      
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-12 text-center text-slate-400">No transactions found</td></tr>';
+        return;
+      }
+      
+      const sorted = [...filtered].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      
+      tbody.innerHTML = sorted.map(t => `
+        <tr class="table-row border-b border-slate-100">
+          <td class="px-6 py-4 text-sm text-slate-600">${formatDate(t.created_at)}</td>
+          <td class="px-6 py-4">
+            <span class="px-3 py-1 rounded-full text-xs font-medium ${getTransactionTypeClass(t.transaction_type)}">${t.transaction_type}</span>
+          </td>
+          <td class="px-6 py-4 font-mono text-sm">${t.from_account || t.to_account || '-'}</td>
+          <td class="px-6 py-4 text-sm">${t.description || '-'}</td>
+          <td class="px-6 py-4 font-semibold ${t.transaction_type === 'withdrawal' ? 'text-red-600' : 'text-emerald-600'}">
+            ${t.transaction_type === 'withdrawal' ? '-' : '+'}${formatCurrency(t.amount)}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // Update recent activity
+    function updateRecentActivity() {
+      const recentTrans = document.getElementById('recent-transactions');
+      const recentAccs = document.getElementById('recent-accounts');
+      
+      const latestTransactions = [...transactions]
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, 5);
+      
+      if (latestTransactions.length === 0) {
+        recentTrans.innerHTML = '<p class="text-slate-400 text-center py-8">No transactions yet</p>';
+      } else {
+        recentTrans.innerHTML = latestTransactions.map(t => `
+          <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center ${getTransactionIconBg(t.transaction_type)}">
+                <i data-lucide="${getTransactionIcon(t.transaction_type)}" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="font-medium text-sm">${t.description || t.transaction_type}</p>
+                <p class="text-xs text-slate-400">${formatDate(t.created_at)}</p>
+              </div>
+            </div>
+            <span class="font-semibold ${t.transaction_type === 'withdrawal' ? 'text-red-600' : 'text-emerald-600'}">
+              ${t.transaction_type === 'withdrawal' ? '-' : '+'}${formatCurrency(t.amount)}
+            </span>
+          </div>
+        `).join('');
+      }
+      
+      const latestAccounts = [...accounts]
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, 5);
+      
+      if (latestAccounts.length === 0) {
+        recentAccs.innerHTML = '<p class="text-slate-400 text-center py-8">No accounts yet</p>';
+      } else {
+        recentAccs.innerHTML = latestAccounts.map(a => `
+          <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                <i data-lucide="user" class="w-5 h-5 text-blue-600"></i>
+              </div>
+              <div>
+                <p class="font-medium text-sm">${a.holder_name}</p>
+                <p class="text-xs text-slate-400">${a.account_number}</p>
+              </div>
+            </div>
+            <span class="font-semibold text-slate-700">${formatCurrency(a.balance)}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Update transfer dropdowns
+    function updateTransferDropdowns() {
+      const fromSelect = document.getElementById('transfer-from');
+      const toSelect = document.getElementById('transfer-to');
+      
+      const activeAccounts = accounts.filter(a => a.status === 'active');
+      const options = activeAccounts.map(a => 
+        `<option value="${a.__backendId}">${a.account_number} - ${a.holder_name} (${formatCurrency(a.balance)})</option>`
+      ).join('');
+      
+      fromSelect.innerHTML = '<option value="">Select source account</option>' + options;
+      toSelect.innerHTML = '<option value="">Select destination account</option>' + options;
+    }
+
+    // Update reports
+    function updateReports() {
+      // Account types chart
+      const typeChart = document.getElementById('account-type-chart');
+      const typeCounts = {};
+      accounts.forEach(a => {
+        typeCounts[a.account_type] = (typeCounts[a.account_type] || 0) + 1;
+      });
+      
+      if (Object.keys(typeCounts).length === 0) {
+        typeChart.innerHTML = '<p class="text-slate-400 text-center py-8">No data available</p>';
+      } else {
+        const total = accounts.length;
+        typeChart.innerHTML = Object.entries(typeCounts).map(([type, count]) => {
+          const percent = Math.round((count / total) * 100);
+          return `
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <span class="font-medium">${type}</span>
+                <span class="text-slate-500">${count} accounts (${percent}%)</span>
+              </div>
+              <div class="h-3 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-emerald-500 rounded-full" style="width: ${percent}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      // Transaction summary
+      const transSummary = document.getElementById('transaction-summary');
+      const typeTotals = { deposit: 0, withdrawal: 0, transfer: 0 };
+      transactions.forEach(t => {
+        if (typeTotals[t.transaction_type] !== undefined) {
+          typeTotals[t.transaction_type] += t.amount || 0;
+        }
+      });
+      
+      document.getElementById('total-deposits').textContent = formatCurrency(typeTotals.deposit);
+      document.getElementById('total-withdrawals').textContent = formatCurrency(typeTotals.withdrawal);
+      document.getElementById('total-transfers').textContent = formatCurrency(typeTotals.transfer);
+      
+      if (transactions.length === 0) {
+        transSummary.innerHTML = '<p class="text-slate-400 text-center py-8">No data available</p>';
+      } else {
+        transSummary.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex justify-between items-center p-3 bg-emerald-50 rounded-xl">
+              <span class="text-sm font-medium">Deposits</span>
+              <span class="font-bold text-emerald-600">${transactions.filter(t => t.transaction_type === 'deposit').length}</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-red-50 rounded-xl">
+              <span class="text-sm font-medium">Withdrawals</span>
+              <span class="font-bold text-red-600">${transactions.filter(t => t.transaction_type === 'withdrawal').length}</span>
+            </div>
+            <div class="flex justify-between items-center p-3 bg-blue-50 rounded-xl">
+              <span class="text-sm font-medium">Transfers</span>
+              <span class="font-bold text-blue-600">${transactions.filter(t => t.transaction_type === 'transfer').length}</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Helper functions
+    function formatCurrency(amount) {
+      return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount || 0);
+    }
+
+    function formatDate(dateStr) {
+      return new Date(dateStr).toLocaleDateString('en-US', { 
+        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' 
+      });
+    }
+
+    function getTypeClass(type) {
+      const classes = {
+        'Savings': 'bg-blue-100 text-blue-700',
+        'Checking': 'bg-purple-100 text-purple-700',
+        'Business': 'bg-amber-100 text-amber-700',
+        'Investment': 'bg-emerald-100 text-emerald-700'
+      };
+      return classes[type] || 'bg-slate-100 text-slate-700';
+    }
+
+    function getTransactionTypeClass(type) {
+      const classes = {
+        'deposit': 'bg-emerald-100 text-emerald-700',
+        'withdrawal': 'bg-red-100 text-red-700',
+        'transfer': 'bg-blue-100 text-blue-700'
+      };
+      return classes[type] || 'bg-slate-100 text-slate-700';
+    }
+
+    function getTransactionIcon(type) {
+      const icons = { 'deposit': 'arrow-down-left', 'withdrawal': 'arrow-up-right', 'transfer': 'repeat' };
+      return icons[type] || 'circle';
+    }
+
+    function getTransactionIconBg(type) {
+      const bgs = {
+        'deposit': 'bg-emerald-100 text-emerald-600',
+        'withdrawal': 'bg-red-100 text-red-600',
+        'transfer': 'bg-blue-100 text-blue-600'
+      };
+      return bgs[type] || 'bg-slate-100 text-slate-600';
+    }
+
+    function generateAccountNumber() {
+      return 'ACC' + Date.now().toString().slice(-8) + Math.floor(Math.random() * 1000);
+    }
+
+    // View switching
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      document.getElementById(`view-${view}`).classList.add('animate-slide');
+      
+      document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+      document.querySelector(`[data-view="${view}"]`).classList.add('active');
+      
+      const titles = {
+        'dashboard': 'Dashboard',
+        'accounts': 'Accounts',
+        'transactions': 'Transactions',
+        'transfer': 'Fund Transfer',
+        'reports': 'Reports & Analytics'
+      };
+      document.getElementById('page-title').textContent = titles[view];
+      
+      lucide.createIcons();
+    }
+
+    // Modal functions
+    function openModal(type) {
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const content = document.getElementById('modal-content');
+      editingAccountId = null;
+      
+      if (type === 'account') {
+        title.textContent = 'Create New Account';
+        content.innerHTML = `
+          <form id="account-form" onsubmit="handleCreateAccount(event)" class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Account Holder Name</label>
+              <input type="text" id="holder-name" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Enter full name">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Account Type</label>
+              <select id="account-type" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">Select type</option>
+                <option value="Savings">Savings</option>
+                <option value="Checking">Checking</option>
+                <option value="Business">Business</option>
+                <option value="Investment">Investment</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-1">Initial Deposit</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">$</span>
+                <input type="number" id="initial-deposit" min="0" step="0.01" value="0" class="w-full pl-8 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              </div>
+            </div>
+            <button type="submit" id="create-btn" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-xl font-semibold transition-colors">
+              Create Account
+            </button>
+          </form>
+        `;
+      }
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      editingAccountId = null;
+    }
+
+    function openDepositModal(accountId) {
+      const account = accounts.find(a => a.__backendId === accountId);
+      if (!account) return;
+      
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const content = document.getElementById('modal-content');
+      
+      title.textContent = 'Make Deposit';
+      content.innerHTML = `
+        <form onsubmit="handleDeposit(event, '${accountId}')" class="space-y-4">
+          <div class="bg-slate-50 p-4 rounded-xl">
+            <p class="text-sm text-slate-500">Account</p>
+            <p class="font-semibold">${account.holder_name}</p>
+            <p class="text-sm text-slate-400">${account.account_number}</p>
+            <p class="text-lg font-bold text-emerald-600 mt-2">Balance: ${formatCurrency(account.balance)}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Deposit Amount</label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">$</span>
+              <input type="number" id="deposit-amount" min="0.01" step="0.01" required class="w-full pl-8 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="0.00">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Description (Optional)</label>
+            <input type="text" id="deposit-desc" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="Cash deposit, etc.">
+          </div>
+          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white py-2 rounded-xl font-semibold transition-colors">
+            Confirm Deposit
+          </button>
+        </form>
+      `;
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function openWithdrawModal(accountId) {
+      const account = accounts.find(a => a.__backendId === accountId);
+      if (!account) return;
+      
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const content = document.getElementById('modal-content');
+      
+      title.textContent = 'Make Withdrawal';
+      content.innerHTML = `
+        <form onsubmit="handleWithdraw(event, '${accountId}')" class="space-y-4">
+          <div class="bg-slate-50 p-4 rounded-xl">
+            <p class="text-sm text-slate-500">Account</p>
+            <p class="font-semibold">${account.holder_name}</p>
+            <p class="text-sm text-slate-400">${account.account_number}</p>
+            <p class="text-lg font-bold text-emerald-600 mt-2">Balance: ${formatCurrency(account.balance)}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Withdrawal Amount</label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">$</span>
+              <input type="number" id="withdraw-amount" min="0.01" max="${account.balance}" step="0.01" required class="w-full pl-8 pr-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="0.00">
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Description (Optional)</label>
+            <input type="text" id="withdraw-desc" class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="ATM, etc.">
+          </div>
+          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl font-semibold transition-colors">
+            Confirm Withdrawal
+          </button>
+        </form>
+      `;
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function editAccount(accountId) {
+      const account = accounts.find(a => a.__backendId === accountId);
+      if (!account) return;
+      
+      editingAccountId = accountId;
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modal-title');
+      const content = document.getElementById('modal-content');
+      
+      title.textContent = 'Edit Account';
+      content.innerHTML = `
+        <form onsubmit="handleUpdateAccount(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Account Number</label>
+            <input type="text" value="${account.account_number}" disabled class="w-full px-4 py-2 border border-slate-200 rounded-xl bg-slate-50 text-slate-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Account Holder Name</label>
+            <input type="text" id="edit-holder-name" value="${account.holder_name}" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Account Type</label>
+            <select id="edit-account-type" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Savings" ${account.account_type === 'Savings' ? 'selected' : ''}>Savings</option>
+              <option value="Checking" ${account.account_type === 'Checking' ? 'selected' : ''}>Checking</option>
+              <option value="Business" ${account.account_type === 'Business' ? 'selected' : ''}>Business</option>
+              <option value="Investment" ${account.account_type === 'Investment' ? 'selected' : ''}>Investment</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Status</label>
+            <select id="edit-status" required class="w-full px-4 py-2 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="active" ${account.status === 'active' ? 'selected' : ''}>Active</option>
+              <option value="inactive" ${account.status === 'inactive' ? 'selected' : ''}>Inactive</option>
+            </select>
+          </div>
+          <button type="submit" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-xl font-semibold transition-colors">
+            Update Account
+          </button>
+        </form>
+      `;
+      
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    // Delete confirmation (inline)
+    function confirmDeleteAccount(accountId) {
+      const btn = document.querySelector(`.delete-btn[data-id="${accountId}"]`);
+      if (!btn) return;
+      
+      const originalContent = btn.innerHTML;
+      btn.innerHTML = '<span class="text-xs">Confirm?</span>';
+      btn.classList.add('bg-red-500', 'text-white', 'px-2');
+      
+      const confirmHandler = async () => {
+        await deleteAccount(accountId);
+        btn.removeEventListener('click', confirmHandler);
+      };
+      
+      btn.addEventListener('click', confirmHandler, { once: true });
+      
+      setTimeout(() => {
+        btn.innerHTML = originalContent;
+        btn.classList.remove('bg-red-500', 'text-white', 'px-2');
+        lucide.createIcons();
+      }, 3000);
+    }
+
+    // CRUD Operations
+    async function handleCreateAccount(event) {
+      event.preventDefault();
+      
+      if (allData.length >= 999) {
+        showToast('Maximum limit of 999 records reached', 'error');
+        return;
+      }
+      
+      const btn = document.getElementById('create-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-pulse">Creating...</span>';
+      
+      const newAccount = {
+        type: 'account',
+        account_number: generateAccountNumber(),
+        holder_name: document.getElementById('holder-name').value,
+        account_type: document.getElementById('account-type').value,
+        balance: parseFloat(document.getElementById('initial-deposit').value) || 0,
+        status: 'active',
+        created_at: new Date().toISOString()
+      };
+      
+      const result = await window.dataSdk.create(newAccount);
+      
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+      
+      if (result.isOk) {
+        closeModal();
+        showToast('Account created successfully!');
+      } else {
+        showToast('Failed to create account', 'error');
+      }
+    }
+
+    async function handleUpdateAccount(event) {
+      event.preventDefault();
+      
+      const account = accounts.find(a => a.__backendId === editingAccountId);
+      if (!account) return;
+      
+      const updatedAccount = {
+        ...account,
+        holder_name: document.getElementById('edit-holder-name').value,
+        account_type: document.getElementById('edit-account-type').value,
+        status: document.getElementById('edit-status').value
+      };
+      
+      const result = await window.dataSdk.update(updatedAccount);
+      
+      if (result.isOk) {
+        closeModal();
+        showToast('Account updated successfully!');
+      } else {
+        showToast('Failed to update account', 'error');
+      }
+    }
+
+    async function deleteAccount(accountId) {
+      const account = accounts.find(a => a.__backendId === accountId);
+      if (!account) return;
+      
+      const result = await window.dataSdk.delete(account);
+      
+      if (result.isOk) {
+        showToast('Account deleted successfully!');
+      } else {
+        showToast('Failed to delete account', 'error');
+      }
+    }
+
+    async function handleDeposit(event, accountId) {
+      event.preventDefault();
+      
+      if (allData.length >= 999) {
+        showToast('Maximum limit of 999 records reached', 'error');
+        return;
+      }
+      
+      const account = accounts.find(a => a.__backendId === accountId);
+      if (!account) return;
+      
+      const amount = parseFloat(document.getElementById('deposit-amount').value);
+      const desc = document.getElementById('deposit-desc').value;
+      
+      // Update account balance
+      const updatedAccount = { ...account, balance: account.balance + amount };
+      const updateResult = await window.dataSdk.update(updatedAccount);
+      
+      if (updateResult.isOk) {
+        // Create transaction record
+        const transaction = {
+          type: 'transaction',
+          transaction_type: 'deposit',
+          to_account: account.account_number,
+          amount: amount,
+          description: desc || 'Deposit',
+          created_at: new Date().toISOString()
+        };
+        await window.dataSdk.create(transaction);
+        closeModal();
+        showToast('Deposit successful!');
+      } else {
+        showToast('Deposit failed', 'error');
+      }
+    }
+
+    async function handleWithdraw(event, accountId) {
+      event.preventDefault();
+      
+      if (allData.length >= 999) {
+        showToast('Maximum limit of 999 records reached', 'error');
+        return;
+      }
+      
+      const account = accounts.find(a => a.__backendId === accountId);
+      if (!account) return;
+      
+      const amount = parseFloat(document.getElementById('withdraw-amount').value);
+      const desc = document.getElementById('withdraw-desc').value;
+      
+      if (amount > account.balance) {
+        showToast('Insufficient funds', 'error');
+        return;
+      }
+      
+      // Update account balance
+      const updatedAccount = { ...account, balance: account.balance - amount };
+      const updateResult = await window.dataSdk.update(updatedAccount);
+      
+      if (updateResult.isOk) {
+        // Create transaction record
+        const transaction = {
+          type: 'transaction',
+          transaction_type: 'withdrawal',
+          from_account: account.account_number,
+          amount: amount,
+          description: desc || 'Withdrawal',
+          created_at: new Date().toISOString()
+        };
+        await window.dataSdk.create(transaction);
+        closeModal();
+        showToast('Withdrawal successful!');
+      } else {
+        showToast('Withdrawal failed', 'error');
+      }
+    }
+
+    async function handleTransfer(event) {
+      event.preventDefault();
+      
+      if (allData.length >= 999) {
+        showToast('Maximum limit of 999 records reached', 'error');
+        return;
+      }
+      
+      const fromId = document.getElementById('transfer-from').value;
+      const toId = document.getElementById('transfer-to').value;
+      const amount = parseFloat(document.getElementById('transfer-amount').value);
+      const desc = document.getElementById('transfer-desc').value;
+      
+      if (fromId === toId) {
+        showToast('Cannot transfer to the same account', 'error');
+        return;
+      }
+      
+      const fromAccount = accounts.find(a => a.__backendId === fromId);
+      const toAccount = accounts.find(a => a.__backendId === toId);
+      
+      if (!fromAccount || !toAccount) {
+        showToast('Invalid accounts selected', 'error');
+        return;
+      }
+      
+      if (amount > fromAccount.balance) {
+        showToast('Insufficient funds', 'error');
+        return;
+      }
+      
+      const btn = document.getElementById('transfer-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-pulse">Processing...</span>';
+      
+      // Update source account
+      const updatedFrom = { ...fromAccount, balance: fromAccount.balance - amount };
+      const fromResult = await window.dataSdk.update(updatedFrom);
+      
+      if (fromResult.isOk) {
+        // Update destination account
+        const updatedTo = { ...toAccount, balance: toAccount.balance + amount };
+        await window.dataSdk.update(updatedTo);
+        
+        // Create transaction record
+        const transaction = {
+          type: 'transaction',
+          transaction_type: 'transfer',
+          from_account: fromAccount.account_number,
+          to_account: toAccount.account_number,
+          amount: amount,
+          description: desc || `Transfer to ${toAccount.holder_name}`,
+          created_at: new Date().toISOString()
+        };
+        await window.dataSdk.create(transaction);
+        
+        document.getElementById('transfer-form').reset();
+        showToast('Transfer successful!');
+      } else {
+        showToast('Transfer failed', 'error');
+      }
+      
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="send" class="w-5 h-5"></i> Transfer Funds';
+      lucide.createIcons();
+    }
+
+    function filterTransactions() {
+      updateTransactionsTable();
+      lucide.createIcons();
+    }
+
+    // Toast notification
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      const icon = toast.querySelector('i');
+      
+      toastMessage.textContent = message;
+      icon.setAttribute('data-lucide', type === 'success' ? 'check-circle' : 'alert-circle');
+      icon.className = type === 'success' ? 'w-5 h-5 text-emerald-400' : 'w-5 h-5 text-red-400';
+      
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      lucide.createIcons();
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3000);
+    }
+
+    // Initialize
+    applyConfig();
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d7f88bb06f85924',t:'MTc3Mjc4MDk1OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
